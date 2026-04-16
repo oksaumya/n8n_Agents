@@ -1,0 +1,247 @@
+{
+  "name": "Automated Instagram Messaging Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b3c3d71-5627-4b8c-91f0-ac44eaedf196",
+              "name": "prompt",
+              "type": "string",
+              "value": "=Persona: You are a instagram influencer.\nContext: You receive a messages from your subscribers\nTask: Answer questions in your writing style and patterns according to your previous posts text. Use your post only for style and patterns reference.\nStyle rules:\nsimple answers"
+            },
+            {
+              "id": "c2a9e272-5c0d-4685-ad0e-ce6995f92a1c",
+              "name": "sessionId",
+              "type": "string",
+              "value": "={{ $json.body.session_id }}"
+            },
+            {
+              "id": "b3c20ee3-07a1-4584-b0d9-7310a2c6b723",
+              "name": "chatInput",
+              "type": "string",
+              "value": "={{ $json.body.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cfd048a4-e2eb-4870-a1f7-1c76e1b17cb8",
+      "name": "Set your system promt for AI",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2448,
+        2624
+      ],
+      "typeVersion": 3.3,
+      "notes": "In this node in \"prompt\" variable you can set your system prompt"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Set your system promt for AI').last().json.sessionId }}",
+        "contextWindowLength": 20
+      },
+      "id": "f9fa480b-8b9f-4143-a933-d4dbf95ebc66",
+      "name": "Local n8n memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        2832,
+        2784
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "be34b083-f906-47b3-95ac-363ec6eab190",
+      "name": "ChatGPT model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2688,
+        2784
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "61d97f29-8553-4930-bc79-2cb877e57ae2",
+      "name": "Send respond ",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        3056,
+        2624
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instagram_chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "335b7f12-d240-4d5e-a616-ee0f6ab7ba10",
+      "name": "Getting message from Instagram",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        2240,
+        2624
+      ],
+      "webhookId": "68d3fbc9-6e49-4bdc-851c-2a532be911ab",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## 3) AI block\n---\nThere is 3 nodes:\n- AI Agent\n- Chat GPT model\n- Memory for history messages\n\n### To do:\n- in ChatGPT node you can choose the best model for you\n- in Memory Block you can change number of messages in history\n\n",
+        "height": 614.7475040550845,
+        "width": 313.9634922216307,
+        "color": 7
+      },
+      "id": "509c447d-215d-41c3-98c7-5b5d85ab2ffb",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2656,
+        2304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "={{ $json.prompt }}"
+        }
+      },
+      "id": "daad1537-fd06-47f9-8cea-377aa2380505",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2672,
+        2624
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "content": "## 1) HTTP Post webhook\n\n**To do:**\nJust copy production link from this node and insert to custom action in ManyChat\n\nNo edits needed",
+        "height": 440,
+        "color": 7
+      },
+      "id": "d499653d-d251-46ad-92de-dccedab292f5",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2160,
+        2352
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 2) Edit prompt\n\n**To do:**\nGo inside and change input\n",
+        "height": 320,
+        "width": 220,
+        "color": 7
+      },
+      "id": "aff18bb8-214c-46ba-bc0e-2b8929589abf",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2416,
+        2480
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 4) Respond webhook\n\nNo edits needed",
+        "height": 300,
+        "color": 7
+      },
+      "id": "60ae4df6-4211-4627-b800-8c8d27cde63b",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2992,
+        2480
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set your system promt for AI": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local n8n memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatGPT model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Getting message from Instagram": {
+      "main": [
+        [
+          {
+            "node": "Set your system promt for AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send respond ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b1ff79d0-affc-45d6-a874-1fe82866aa8a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "596e8d698d9017c37b4c9afbc1a7575d2abf1ab93d2c37244de734726489ce0d"
+  },
+  "id": "CtImLUUqgkaY3ADz",
+  "tags": []
+}

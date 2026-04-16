@@ -1,0 +1,330 @@
+{
+  "name": "Automated Social Media Analysis and Email Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8064ae95-8a77-4c33-8c59-8fcc16024fa9",
+      "name": "Set your company's variables",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1776,
+        2096
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "51b95644-8640-40ac-86c2-32e379f88230",
+      "name": "Get linkedin Posts",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2640,
+        2096
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c2dfde41-5ba1-42e4-b47b-5680acb305b7",
+      "name": "Get twitter ID",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2016,
+        2096
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0aca181e-f1fc-4a34-aa8b-fb27a8c11a9c",
+      "name": "Get tweets",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2224,
+        2096
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {},
+      "id": "a2f94084-f493-4402-ba5c-3d084db4dfd3",
+      "name": "Extract and limit Linkedin",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2864,
+        2096
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {},
+      "id": "71d5de84-cc0d-4fe7-8879-7ae74885111c",
+      "name": "Exract and limit X",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2448,
+        2096
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "cd7c2201-8dc8-4f78-8c44-491e418911a4",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3088,
+        2304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "dcd1c99f-6942-42bc-9ade-59e60fab90bc",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        3264,
+        2320
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {},
+      "id": "ca011553-1b08-492c-8105-cb67c8a94ff0",
+      "name": "Generate Subject and cover letter based on match",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        3056,
+        2096
+      ],
+      "typeVersion": 1.5
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "fe718b74-7f56-44f0-bae5-1f189b5a4fd0",
+      "name": "Send Cover letter and CC me",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        3424,
+        2096
+      ],
+      "typeVersion": 2.1,
+      "webhookId": "6f996c87-7495-4b0f-84a3-247ed89ccfd0"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {}
+      },
+      "id": "37a2f5ae-b068-4f90-b98c-e7a823d49cfb",
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "position": [
+        1296,
+        2112
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "2e8161a9-2968-435a-98a5-43afa3c5d374",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3616,
+        2096
+      ],
+      "typeVersion": 4.5
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "4255c02d-d103-462c-915c-d552efbfed0a",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1520,
+        2112
+      ],
+      "executeOnce": false,
+      "typeVersion": 2.2,
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Set your company's variables": {
+      "main": [
+        [
+          {
+            "node": "Get twitter ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get linkedin Posts": {
+      "main": [
+        [
+          {
+            "node": "Extract and limit Linkedin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get twitter ID": {
+      "main": [
+        [
+          {
+            "node": "Get tweets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get tweets": {
+      "main": [
+        [
+          {
+            "node": "Exract and limit X",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract and limit Linkedin": {
+      "main": [
+        [
+          {
+            "node": "Generate Subject and cover letter based on match",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exract and limit X": {
+      "main": [
+        [
+          {
+            "node": "Get linkedin Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Subject and cover letter based on match",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Subject and cover letter based on match": {
+      "main": [
+        [
+          {
+            "node": "Send Cover letter and CC me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Cover letter and CC me": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Set your company's variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "50eb8e0a-3ee5-4151-a936-67607a17f851",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "596e8d698d9017c37b4c9afbc1a7575d2abf1ab93d2c37244de734726489ce0d"
+  },
+  "id": "CtImLUUqgkaY3ADz",
+  "tags": []
+}

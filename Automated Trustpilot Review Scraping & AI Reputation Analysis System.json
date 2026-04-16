@@ -1,0 +1,695 @@
+{
+  "name": "Automated Trustpilot Review Scraping & AI Reputation Analysis System",
+  "nodes": [
+    {
+      "parameters": {
+        "fieldToSplitOut": "recensioni",
+        "options": {}
+      },
+      "id": "de586d46-5606-4e6a-af9a-079711541547",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        9152,
+        7792
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "1c73e45d-bd6b-401d-80c7-f666d19f05a5",
+      "name": "When clicking ‘Test workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        8128,
+        7792
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## STEP 1 - Setup\nSetup The Trustpilot company identifier and The maximum number of review pages to scrape",
+        "height": 326,
+        "width": 212,
+        "color": 7
+      },
+      "id": "963d50f6-f82d-4bc7-b612-96941bf4158c",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        8352,
+        7632
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "556e201d-242a-4c0e-bc13-787c2b60f800",
+              "name": "company_id",
+              "type": "string",
+              "value": "TRUSTPILOT_COMOPANY_ID"
+            },
+            {
+              "id": "a1f239df-df08-41d8-8b78-d6502266a581",
+              "name": "max_page",
+              "type": "number",
+              "value": 2
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f0a58396-e955-4d7e-8eae-a7147a4f2261",
+      "name": "Set Parameters",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        8400,
+        7792
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "url": "=https://it.trustpilot.com/review/{{ $json.company_id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sort",
+              "value": "recency"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount + 1 }}"
+                  }
+                ]
+              },
+              "limitPagesFetched": true,
+              "maxRequests": "={{ $json.max_page }}",
+              "requestInterval": 5000
+            }
+          }
+        }
+      },
+      "id": "5583c70f-3fd5-4b52-b667-2003b7eca636",
+      "name": "Get reviews",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        8640,
+        7792
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "recensioni",
+              "cssSelector": "article section a",
+              "returnValue": "attribute",
+              "attribute": "href",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7125d645-00d7-4b7d-a90c-b258990c6f71",
+      "name": "Extract",
+      "type": "n8n-nodes-base.html",
+      "position": [
+        8896,
+        7792
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "resource": "markdownify",
+        "websiteUrl": "=https://it.trustpilot.com{{ $json.recensioni }}",
+        "renderHeavyJs": true
+      },
+      "id": "55b36845-2ca1-4eea-bf2a-1a4dd6ef9334",
+      "name": "Convert a webpage or article to clean markdown useful for blogs dev docs and more1",
+      "type": "n8n-nodes-scrapegraphai.scrapegraphAi",
+      "position": [
+        9904,
+        7808
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "text": "=You need to extract the review from the following MD:  {{ $json.result }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "autore",
+              "description": "Extract the name of the review author",
+              "required": true
+            },
+            {
+              "name": "valutazione",
+              "type": "number",
+              "description": "Extract the rating given to the review (from 1 to 5)",
+              "required": true
+            },
+            {
+              "name": "data",
+              "description": "Extract review date in YYYY-MM-DD format",
+              "required": true
+            },
+            {
+              "name": "titolo",
+              "description": "Extract the review title",
+              "required": true
+            },
+            {
+              "name": "testo",
+              "description": "Extract the review text",
+              "required": true
+            },
+            {
+              "name": "n_recensioni",
+              "type": "number",
+              "description": "Extract the total number of reviews made by the user",
+              "required": true
+            },
+            {
+              "name": "nazione",
+              "description": "Extract the country of the user who wrote the review. Must be two characters",
+              "required": true
+            }
+          ]
+        },
+        "options": {
+          "systemPromptTemplate": "You are a review expert. You need to extract only the required information and report it without changing anything.\nAll the required information is in the text."
+        }
+      },
+      "id": "124271eb-cc84-483d-974f-8dd57f874ee9",
+      "name": "Information Extractor1",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "position": [
+        10144,
+        7808
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "318ff9b6-397c-48d1-8cb7-c325cc03a7c9",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        10128,
+        8000
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "id": "c989a2a4-591e-4932-aa13-531bd4381122",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "position": [
+        9360,
+        7792
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "f54da403-380e-4a72-868e-67c79b0f50b4",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        9568,
+        7792
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "model": "gpt-5-mini",
+        "options": {}
+      },
+      "id": "32ae1fcc-0ffe-4db9-8529-e5a4ae027fc4",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        10512,
+        8000
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.output.testo }}",
+        "options": {
+          "categories": "Positive, Neutral, Negative",
+          "systemPromptTemplate": "You are highly intelligent and accurate sentiment analyzer. Analyze the sentiment of the provided text. Categorize it into one of the following: {categories}. Use the provided formatting instructions. Only output the JSON."
+        }
+      },
+      "id": "061ec662-a3fb-4980-bcd8-dbcb5f51b71a",
+      "name": "Sentiment Analysis1",
+      "type": "@n8n/n8n-nodes-langchain.sentimentAnalysis",
+      "position": [
+        10528,
+        7792
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "const labels = [];\nconst data = [];\nconst colors = [];\n\nconst sentimentColors = {\n  'Positive': '#4CAF50',\n  'Negative': '#F44336',\n  'Neutral': '#FFC107'\n};\n\nconst sentimentCount = {};\n\nitems.forEach(item => {\n  const sentiment = item.json.sentiment;\n  \n  if (sentimentCount[sentiment]) {\n    sentimentCount[sentiment]++;\n  } else {\n    sentimentCount[sentiment] = 1;\n  }\n});\n\nObject.keys(sentimentCount).forEach(sentiment => {\n  labels.push(sentiment);\n  data.push(sentimentCount[sentiment]);\n  colors.push(sentimentColors[sentiment] || '#9E9E9E'); // colore di default se non trovato\n});\n\nconst chartConfig = {\n  type: \"pie\",\n  data: {\n    labels: labels,\n    datasets: [{\n      data: data,\n      backgroundColor: colors\n    }]\n  },\n  options: {\n    plugins: {\n      title: {\n        display: true,\n        text: \"Sentiment\"\n      },\n      legend: {\n        position: \"bottom\"\n      }\n    }\n  }\n};\n\nreturn [{\n  json: {\n    labels,\n    data,\n    colors,\n    chartConfig: JSON.stringify(chartConfig)\n  }\n}];"
+      },
+      "id": "0e440300-1bd2-4120-b214-b7c9f8d373b8",
+      "name": "Set vars for chart",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        9904,
+        7344
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "url": "https://quickchart.io/chart",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "c",
+              "value": "={{ $json.chartConfig }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2f4b775-b348-4805-8f39-ca2262a899de",
+      "name": "QuickChart",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        10272,
+        7344
+      ],
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL",
+        "subject": "Company review",
+        "message": "={{ $json.text }}",
+        "options": {}
+      },
+      "id": "528ce57a-78ee-47c1-92dc-4c18689d1a2b",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        10928,
+        6848
+      ],
+      "webhookId": "b17e0302-29cf-4dbd-aaec-addff21631e5",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {},
+      "id": "74d5429e-01dc-4bd8-b8cf-f259555671dd",
+      "name": "HTML Converter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        10528,
+        6848
+      ],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "content": "## STEP 4 - AI-Powered Reputation Report\nA specialized AI agent analyzes all reviews at a company level, not product level.\nIt generates a structured management report\nThe report is automatically sent via email to stakeholders.",
+        "height": 496,
+        "width": 1376,
+        "color": 7
+      },
+      "id": "48daa8ac-9150-433b-9207-dfc2b36ba3c7",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        9840,
+        6688
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "89accd7a-ea9b-4f48-b283-daa35fc9d3ee",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        10352,
+        7056
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "jsCode": "const reviews = $input.all().map(item => item.json);\n\nreturn [\n  {\n    json: {\n      reviews,\n    },\n  },\n];\n"
+      },
+      "id": "84e56313-537b-4812-bab3-6a212b83e09e",
+      "name": "Aggregate reviews",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        9920,
+        6848
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {},
+      "id": "2a914473-9a79-4d4c-abce-90c6a0f9d486",
+      "name": "Company Reputation Analyst",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        10192,
+        6848
+      ],
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "content": "## STEP 2 - Automated Review Scraping\nReviews are fetched directly from Trustpilot, ordered by recency. Pagination is handled automatically to respect the configured page limit.",
+        "height": 326,
+        "width": 900,
+        "color": 7
+      },
+      "id": "ef1eb2b4-ccbd-4f5f-81d1-09383f964bb8",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        8592,
+        7632
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## STEP 3 - Content Extraction & Sentiment Analysis\nEach review page is converted into clean Markdown, including content rendered via JavaScript.\nEach review’s text is analyzed and classified as Positive, Neutral, or Negative.\nResults are normalized into consistent, machine-readable fields.",
+        "height": 502,
+        "width": 1380,
+        "color": 7
+      },
+      "id": "8cad6cb5-976c-45bc-b9d9-a7a01f7f3f15",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        9840,
+        7664
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a9fd22c3-89d3-4a86-bf5b-141d78a54078",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $json.output.titolo }}"
+            },
+            {
+              "id": "8646583c-cf48-4490-ad52-a435ebd0a7d2",
+              "name": "description",
+              "type": "string",
+              "value": "={{ $json.output.testo }}"
+            },
+            {
+              "id": "1c07ff1c-7ab2-4527-abfd-ead35a584fcf",
+              "name": "vote",
+              "type": "number",
+              "value": "={{ $json.output.valutazione }}"
+            },
+            {
+              "id": "675abd19-e571-480f-8c49-e7e09bba426f",
+              "name": "sentiment",
+              "type": "string",
+              "value": "={{ $json.sentimentAnalysis.category }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d90cadfb-3e6c-4fe8-84a3-e1e7cb031edd",
+      "name": "Set fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        11024,
+        7792
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "## STEP 5 - Visualization\nA dynamic pie chart is generated using QuickChart for immediate visual insight.",
+        "height": 304,
+        "width": 1376,
+        "color": 7
+      },
+      "id": "24184503-c171-49a1-bb6a-58c75db65de4",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        9840,
+        7216
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Parameters": {
+      "main": [
+        [
+          {
+            "node": "Get reviews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get reviews": {
+      "main": [
+        [
+          {
+            "node": "Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert a webpage or article to clean markdown useful for blogs dev docs and more1": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor1": {
+      "main": [
+        [
+          {
+            "node": "Sentiment Analysis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Set vars for chart",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Aggregate reviews",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert a webpage or article to clean markdown useful for blogs dev docs and more1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sentiment Analysis1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sentiment Analysis1": {
+      "main": [
+        [
+          {
+            "node": "Set fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set vars for chart": {
+      "main": [
+        [
+          {
+            "node": "QuickChart",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0b11fb96-d44f-41d6-a3ab-2b079b2b7932",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "596e8d698d9017c37b4c9afbc1a7575d2abf1ab93d2c37244de734726489ce0d"
+  },
+  "id": "CtImLUUqgkaY3ADz",
+  "tags": []
+}

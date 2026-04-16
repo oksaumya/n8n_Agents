@@ -1,0 +1,241 @@
+{
+  "name": "Multi-Channel Stripe Purchase Notification System",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7afe467d-f5b2-4448-82a7-5865fb149cea",
+      "name": "Stripe Trigger",
+      "type": "n8n-nodes-base.stripeTrigger",
+      "position": [
+        7984,
+        5600
+      ],
+      "webhookId": "5c5c7e27-2b87-4034-939f-b73045659428",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "ffd1bf4a-1233-4b6e-a748-5212e25d5a77",
+      "name": "Stripe | Get checkout line items",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        8432,
+        5600
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "0de859c6-86e5-4085-a479-9fe879bfc731",
+      "name": "split templates",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        8656,
+        5600
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "27ee65f6-b5d5-4150-aefc-e8e79f5b9b3f",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        9088,
+        5600
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "39a1beb4-0bf1-4556-9337-d30cf3601cd2",
+      "name": "Stripe | Get product info",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        8864,
+        5600
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "32f92179-2c1f-4cc8-bba7-2b98e8deeb48",
+      "name": "Set Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        9312,
+        5600
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "id": "1855a66d-0121-4166-bd52-1088254ca614",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        9616,
+        5600
+      ],
+      "webhookId": "2468ec1b-d26d-41fc-ae74-8176c5822eab",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "id": "bfdf7d54-42f1-4581-a707-6a0a8a2a89e9",
+      "name": "WhatsApp Business Cloud",
+      "type": "n8n-nodes-base.whatsApp",
+      "position": [
+        9616,
+        6000
+      ],
+      "webhookId": "1ae05470-5f7a-40e7-b458-f5a563b705b0",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "42b2faa8-1f25-486d-bf7b-8561daf04d20",
+      "name": "Email with HTML design",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        9616,
+        5792
+      ],
+      "webhookId": "74206a90-fea2-410b-b46a-65f7f9757162",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d2a5cb73-a27a-42e0-af5d-63ae6d0452f2",
+      "name": "Filter by paid only",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        8208,
+        5600
+      ],
+      "typeVersion": 2.2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Stripe Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter by paid only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stripe | Get checkout line items": {
+      "main": [
+        [
+          {
+            "node": "split templates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "split templates": {
+      "main": [
+        [
+          {
+            "node": "Stripe | Get product info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Set Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stripe | Get product info": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Fields": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email with HTML design",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WhatsApp Business Cloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter by paid only": {
+      "main": [
+        [
+          {
+            "node": "Stripe | Get checkout line items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "65d9435a-9b6a-4ff4-bea2-a06420484e6f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "596e8d698d9017c37b4c9afbc1a7575d2abf1ab93d2c37244de734726489ce0d"
+  },
+  "id": "CtImLUUqgkaY3ADz",
+  "tags": []
+}

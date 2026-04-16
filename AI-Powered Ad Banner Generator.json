@@ -1,0 +1,432 @@
+{
+  "name": "AI-Powered Ad Banner Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            },
+            {
+              "name": "recordId",
+              "value": "={{ $json.data.recordId }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "id": "e1076bad-b055-4838-9726-81470a523e39",
+      "name": "Check Job Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1264,
+        1520
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "content": "## 1. Receive & Refine",
+        "height": 345,
+        "width": 680,
+        "color": 7
+      },
+      "id": "997b5b9f-1a59-4781-8515-ebc772e45e0b",
+      "name": "Sticky Note ",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        1392
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 2. Async Generation (Nano Banana)",
+        "height": 345,
+        "width": 1260,
+        "color": 7
+      },
+      "id": "8f762b03-dcc0-4e2d-8a23-44d88f1e2b5c",
+      "name": "Sticky Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        720,
+        1392
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 3. Host & Deliver",
+        "height": 345,
+        "width": 420,
+        "color": 7
+      },
+      "id": "c17138e8-901a-480c-a009-5c7b7657d6ca",
+      "name": "Sticky Note 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2080,
+        1392
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "banner-v7158-2025",
+        "options": {}
+      },
+      "id": "af3484d0-cf1b-451b-80ca-d2a4dd88e49e",
+      "name": "LINE Webhook1",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        1520
+      ],
+      "webhookId": "25a8c9af-04b8-4aed-af1a-7b20768a4a01",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "// LINE Webhook parsing\nconst body = items[0].json.body;\n\nif (!body.events || !Array.isArray(body.events) || !body.events[0]) {\n  throw new Error(\"No LINE events found\");\n}\n\nconst event = body.events[0];\n\nreturn [\n  {\n    json: {\n      replyToken: event.replyToken,\n      userId: event.source.userId,\n      message: event.message.text,\n      timestamp: event.timestamp\n    }\n  }\n];"
+      },
+      "id": "d6f5232e-be98-4072-b357-ef92552df606",
+      "name": "Extract Data1",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        192,
+        1520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-2.0-flash-lite",
+          "cachedResultName": "models/gemini-2.0-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "\"You are an expert Marketing Creative Director for Japanese market.\\nThe user will send you details for an ad banner in Japanese (Product, Target Audience, Catch Copy).\\nYour goal is to write a highly detailed English prompt for Nano Banana Pro (Gemini 3 Pro Image).\\n\\nIMPORTANT RULES:\\n1. Analyze the target audience and suggest appropriate color palette, mood, and design style.\\n2. Describe the visual composition with clear space for text overlay.\\n3. Include the specific Japanese Catch Copy text, instructing to render it clearly and legibly.\\n4. Specify camera angle, lighting, product placement, and overall aesthetic.\\n5. Keep the prompt focused and under 500 characters for optimal generation.\\n6. Output ONLY the English prompt text, nothing else - no explanations, no meta-commentary.\\n7. NEVER use double quotes (\\\") in your response. Use 'single quotes' or [brackets] for emphasis instead.\\n\\nExample format:\\n'Professional product photography, [product description], featuring Japanese text [キャッチコピー] in bold modern font, [composition details], [lighting style], [color palette], negative space for additional text, high quality, 8K resolution'\\n\\nRemember: Output ONLY the prompt text, nothing before or after. NO DOUBLE QUOTES.\""
+            },
+            {
+              "content": "={{ $json.message }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "f43d7b59-d725-470f-8da8-160dc625a0f1",
+      "name": "Optimize Prompt (Marketing)1",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "position": [
+        368,
+        1520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"nano-banana-pro\",\n  \"input\": {\n    \"prompt\": \"{{ $json.prompt }}\",\n    \"aspect_ratio\": \"1:1\",\n    \"resolution\": \"2K\",\n    \"output_format\": \"png\"\n  }\n}",
+        "options": {}
+      },
+      "id": "7cbe5535-deb7-46eb-b3ee-66f56d88651a",
+      "name": "Submit to Nano Banana Pro1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        944,
+        1520
+      ],
+      "typeVersion": 4.1
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "id": "4c4c091c-f04e-4b1e-b1e9-3a94f5cbd546",
+      "name": "Wait1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1104,
+        1520
+      ],
+      "webhookId": "e48c85c3-d325-4c5f-ae29-68bbe55233aa",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "ed16695d-b962-40ba-a477-b1ea98b77186",
+      "name": "Wait for Generation1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1440,
+        1520
+      ],
+      "webhookId": "1ada122b-d2bb-4211-9c9f-40ed3718b3df",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse response and extract image URL\nconst response = items[0].json;\nconst data = Array.isArray(response) ? response[0] : response;\n\nif (data.code === 200 && data.data) {\n  const taskData = data.data;\n  \n  if (taskData.state === 'success') {\n    let imageUrl = null;\n    try {\n      const resultData = JSON.parse(taskData.resultJson);\n      const resultUrls = resultData.resultUrls || [];\n      if (resultUrls.length > 0) {\n        imageUrl = resultUrls[0];\n      }\n    } catch (e) {\n      throw new Error('Failed to parse resultJson');\n    }\n    \n    if (imageUrl) {\n      return [{\n        json: {\n          imageUrl: imageUrl,\n          taskId: taskData.taskId,\n          status: 'completed'\n        }\n      }];\n    }\n  } else if (taskData.state === 'fail') {\n    throw new Error(`Image generation failed: ${taskData.failMsg}`);\n  } else {\n    // Loop back if processing\n    return [{\n        json: { status: 'processing' }\n    }];\n  }\n}"
+      },
+      "id": "83d73a11-6312-4034-b849-909cd4fb091f",
+      "name": "Parse Result1",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1600,
+        1520
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "fa4114b5-69e9-4397-a470-2cfa8f61ee4d",
+      "name": "Download Image1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1792,
+        1520
+      ],
+      "typeVersion": 4.1
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "bucketName": "banners-bot-v7158",
+        "fileName": "={{ 'banner-' + Date.now() + '.png' }}",
+        "additionalFields": {}
+      },
+      "id": "36d6d042-0d1f-4373-80f0-0e3382f256d0",
+      "name": "Upload to S",
+      "type": "n8n-nodes-base.awsS3",
+      "position": [
+        2112,
+        1520
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.line.me/v2/bot/message/reply",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_TOKEN_HERE"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n \"replyToken\": \"{{ $('LINE Webhook').item.json.body.events[0].replyToken }}\",\n  \"messages\": [\n    {\n      \"type\": \"image\",\n      \"originalContentUrl\": \"{{ $('Upload to S3').item.json.Location }}\",\n      \"previewImageUrl\": \"{{ $('Upload to S3').item.json.Location }}\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "id": "ef41426c-b43a-4d6a-90ac-e4550d626e1f",
+      "name": "HTTP Request2",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2304,
+        1520
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract the actual prompt text from Gemini's response\nconst response = items[0].json;\n\nlet promptText = \"\";\n\n// Check if we have the content structure from Gemini\nif (response.content && response.content.parts && response.content.parts[0]) {\n  let text = response.content.parts[0].text;\n  \n  // Parse the JSON array if it's a string\n  try {\n    const parsed = JSON.parse(text);\n    // If it's an array, get the first element\n    if (Array.isArray(parsed) && parsed.length > 0) {\n      promptText = parsed[0];\n    } else if (typeof parsed === 'string') {\n      promptText = parsed;\n    } else {\n      promptText = text; // Use as is if not parseable\n    }\n  } catch (e) {\n    // If JSON parsing fails, clean the text manually\n    promptText = text\n      .replace(/^\\[|\\]$/g, '') // Remove brackets\n      .replace(/^[\"']|[\"']$/g, '') // Remove quotes\n      .replace(/\\\\n/g, '') // Remove newlines\n      .trim();\n  }\n}\n\n// Clean any remaining escape characters\npromptText = promptText.replace(/\\\\\"/g, '\"').trim();\n\nreturn [{\n  json: {\n    prompt: promptText,\n    userId: $('Extract Data').item.json.userId,\n    taskId: response.taskId || null\n  }\n}];"
+      },
+      "id": "24db2690-fee3-45fb-907a-44d362252062",
+      "name": "Code1",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        768,
+        1520
+      ],
+      "typeVersion": 2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Check Job Status": {
+      "main": [
+        [
+          {
+            "node": "Wait for Generation1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LINE Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Extract Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Data1": {
+      "main": [
+        [
+          {
+            "node": "Optimize Prompt (Marketing)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Optimize Prompt (Marketing)1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit to Nano Banana Pro1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Check Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Generation1": {
+      "main": [
+        [
+          {
+            "node": "Parse Result1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Result1": {
+      "main": [
+        [
+          {
+            "node": "Download Image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image1": {
+      "main": [
+        [
+          {
+            "node": "Upload to S",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to S": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Submit to Nano Banana Pro1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8322db1c-a425-482b-ab47-277b299c0d22",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "596e8d698d9017c37b4c9afbc1a7575d2abf1ab93d2c37244de734726489ce0d"
+  },
+  "id": "CtImLUUqgkaY3ADz",
+  "tags": []
+}
